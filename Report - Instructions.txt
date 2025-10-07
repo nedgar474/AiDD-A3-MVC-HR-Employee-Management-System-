@@ -1,0 +1,21 @@
+While on the main controller app, select run.
+
+to add a new employee, select 1
+
+Sample
+input id: E008
+Input First Name: Bill
+Input Last Name: Johnson
+Input Department: ODT
+Input Phone Number: 4538769834
+Input Team Size: (Null-Do Not Enter)
+
+Select 3
+
+Record should display
+Employee(id=E008, name=Bill Johnson, dept=ODT, ph=4538769834)
+
+Select 6 to Save to CSV
+Input should read:
+Save CSV path (default employees.csv): employees.csv
+INFO: Saved 6 employees to employees.csv

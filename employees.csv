@@ -1,0 +1,7 @@
+id,fname,lname,department,phNumber,team_size
+E001,Alice,Smith,HRD,1234567890,
+E002,Bob,Johnson,ENG,1234567890,3
+M001,Grace,Hopper,ENG,9876543210,5
+E006,John,Smithston,DTS,5647890324,
+E007,Robert,Smith,ODT,4536789823,
+M002,Bob,Johnson,ODT,4537860923,3

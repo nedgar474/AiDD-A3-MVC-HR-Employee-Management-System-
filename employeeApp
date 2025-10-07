@@ -1,0 +1,161 @@
+import sys
+from typing import List, Optional
+
+import employee
+import employeeData
+import employeeView
+
+
+def _find_by_id(storage: List[employee.Employee], id_: str) -> Optional[int]:
+    for idx, e in enumerate(storage):
+        if e.id == id_:
+            return idx
+    return None
+
+
+def _maybe_save(storage: List[employee.Employee], path: str, autosave: bool) -> None:
+    if not autosave:
+        return
+    try:
+        employeeData.save_employees_to_csv(path, storage)
+        employeeView.show_message(f'Auto-saved {len(storage)} employees to {path}')
+    except Exception as ex:
+        employeeView.show_message(f'Auto-save failed: {ex}', error=True)
+
+
+def create_employee_prompt(storage: List[employee.Employee], csv_path: str, autosave: bool) -> None:
+    """Prompt for fields, create Employee or Manager, append to storage."""
+    id_ = employeeView.prompt_input('ID: ')
+    if not id_:
+        employeeView.show_message('ID cannot be empty', error=True)
+        return
+    if _find_by_id(storage, id_) is not None:
+        employeeView.show_message(f'ID {id_} already exists', error=True)
+        return
+
+    fname = employeeView.prompt_input('First name: ')
+    lname = employeeView.prompt_input('Last name: ')
+    dept = employeeView.prompt_input('Department (3 uppercase letters): ')
+    ph = employeeView.prompt_input('Phone (can be formatted): ')
+    team = employeeView.prompt_input('Team size (leave blank for regular employee): ')
+
+    try:
+        if team:
+            ts = int(team)
+            obj = employee.Manager(id_, fname, lname, dept, ph, ts)
+        else:
+            obj = employee.Employee(id_, fname, lname, dept, ph)
+        storage.append(obj)
+        employeeView.show_message(f'Created {obj}')
+        _maybe_save(storage, csv_path, autosave)
+    except Exception as ex:
+        employeeView.show_message(str(ex), error=True)
+
+
+def edit_employee_prompt(storage: List[employee.Employee], csv_path: str, autosave: bool) -> None:
+    """Edit an existing employee's fields except id."""
+    id_ = employeeView.prompt_input('Enter ID of employee to edit: ')
+    idx = _find_by_id(storage, id_)
+    if idx is None:
+        employeeView.show_message(f'No employee with ID {id_}', error=True)
+        return
+
+    current = storage[idx]
+    employeeView.show_message(f'Editing {current}')
+
+    # Prompt with current values as defaults (blank = keep)
+    fname = employeeView.prompt_input(f'First name [{current.fname}]: ')
+    lname = employeeView.prompt_input(f'Last name [{current.lname}]: ')
+    dept = employeeView.prompt_input(f'Department [{current.department}]: ')
+    ph = employeeView.prompt_input(f'Phone [{current.getphNumber()}]: ')
+    team_prompt = 'Team size'
+    if isinstance(current, employee.Manager):
+        team_prompt += f' [{current.team_size}] (blank to keep, empty to remove): '
+    else:
+        team_prompt += ' (blank to stay employee): '
+    team = employeeView.prompt_input(team_prompt)
+
+    # use current if blank
+    fname = fname or current.fname
+    lname = lname or current.lname
+    dept = dept or current.department
+    ph = ph or current.getphNumber()
+
+    try:
+        # Handle manager <-> employee conversion based on team input
+        if team.strip():
+            ts = int(team)
+            new_obj = employee.Manager(current.id, fname, lname, dept, ph, ts)
+        else:
+            # if blank and current was Manager -> keep manager team_size unchanged
+            if isinstance(current, employee.Manager) and team == '':
+                new_obj = employee.Manager(current.id, fname, lname, dept, ph, current.team_size)
+            else:
+                # no team specified -> create regular Employee
+                new_obj = employee.Employee(current.id, fname, lname, dept, ph)
+        storage[idx] = new_obj
+        employeeView.show_message(f'Updated {new_obj}')
+        _maybe_save(storage, csv_path, autosave)
+    except Exception as ex:
+        employeeView.show_message(str(ex), error=True)
+
+
+def display_all(storage: List[employee.Employee]) -> None:
+    employeeView.display_employees(storage)
+
+
+def display_menu(autosave: bool) -> None:
+    print('\nEmployee App')
+    print('1) Create new employee/manager')
+    print('2) Edit existing employee (ID cannot be changed)')
+    print('3) Display all employees')
+    print('4) Load employees from CSV')
+    print('5) Toggle auto-save (current: {})'.format('ON' if autosave else 'OFF'))
+    print('6) Save employees to CSV')
+    print('7) Exit')
+
+
+def run_cli() -> None:
+    employees: List[employee.Employee] = []
+    csv_default = 'employees.csv'
+    autosave = False
+
+    while True:
+        display_menu(autosave)
+        choice = employeeView.prompt_input('Select option: ')
+        if choice == '1':
+            create_employee_prompt(employees, csv_default, autosave)
+        elif choice == '2':
+            edit_employee_prompt(employees, csv_default, autosave)
+        elif choice == '3':
+            display_all(employees)
+        elif choice == '4':
+            path = employeeView.prompt_input(f'CSV path (default {csv_default}): ') or csv_default
+            emps, errs = employeeData.load_employees_from_csv(path)
+            employees = emps
+            employeeView.show_message(f'Loaded {len(emps)} employees')
+            for err in errs:
+                employeeView.show_message(err, error=True)
+        elif choice == '5':
+            autosave = not autosave
+            employeeView.show_message(f'Auto-save {"enabled" if autosave else "disabled"}')
+        elif choice == '6':
+            path = employeeView.prompt_input(f'Save CSV path (default {csv_default}): ') or csv_default
+            try:
+                employeeData.save_employees_to_csv(path, employees)
+                employeeView.show_message(f'Saved {len(employees)} employees to {path}')
+            except Exception as ex:
+                employeeView.show_message(f'Failed to save: {ex}', error=True)
+        elif choice == '7' or choice.lower() in ('q', 'exit'):
+            employeeView.show_message('Goodbye')
+            break
+        else:
+            employeeView.show_message('Unknown option; try again', error=True)
+
+
+if __name__ == '__main__':
+    try:
+        run_cli()
+    except KeyboardInterrupt:
+        employeeView.show_message('Interrupted; exiting', error=True)
+        sys.exit(1)

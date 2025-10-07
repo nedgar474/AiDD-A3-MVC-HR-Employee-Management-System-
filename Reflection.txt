@@ -1,0 +1,25 @@
+To the HR team,
+
+The AI was able to generate from a series of prompts most of the underlying code making
+up the Employee class, data layer and MVC. It automatically inserted testing into the 
+employee file to make sure that the validation worked correctly. The AI created the main class easily 
+But began to struggle and repeat itself over and over when I prompted it to add the 
+manager subclass. It ended up creating a new python file claiming the old one was corrupt and had markdown
+fences. I ended up having to transfer the code over by copying and pasting it. Unfortunately the churning had run
+out my completions quota and I had to start transferring in all changes manually. I had to prompt it to rewrite the employeeApp
+controller to add a saving function, I also prompted it to add an auto save function which it wrote as a toggle which I thought was unusual.
+The AI struggled to separate menu logic between the view and controller.
+Having an AI write functioning code from a series of prompts is much more convenient but raises the question of how well the program is going to fit together. It made programming much easier and faster but shifted the role of the programmer into more of an oversight role, editing and inspecting and testing the AI's code to make sure it functioned and ran correctly.
+I did not find that the AI struggled with OOP concepts, at least in this assessment.
+I saved a great deal of time and effort, maybe 50-60% using the ai, in this case copilot, to assist me in completing this test program. 
+It saved me a great deal of time writing boilerplate code helped me with the syntax and was able to assist with more complex logic with '
+human oversight. The AI did however struggle in some ways, such as when it got stuck rewriting the employee class. It needs more oversight 
+the more complicated the program gets and is liable to run into strange errors such as thinking a blank file has markdown walls.
+This could compromise code quality on larger projects as well as leave holes in our security. I do not know if this will threaten
+to diminish the skills of our junior devs. Based on my experience it is a valuable learning tool and may help their technical growth in the long run. I think ai is worth considering for our IT department.
+
+Thanks,
+
+Noah Edgar
+
+
